@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>肥料出貨核銷帳</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="肥料出貨與農會核銷管理(自用系統)">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com; connect-src 'self' https://www.googleapis.com https://accounts.google.com https://generativelanguage.googleapis.com; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline' https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="theme-color" content="#17573a">
+<meta name="apple-mobile-web-app-title" content="肥料核銷">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+<script src="config.js" defer></script>
+<script src="https://accounts.google.com/gsi/client" defer></script>
+<script src="vendor/jspdf.umd.min.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="top"><button class="ghost" id="back" hidden>‹ 全部客戶</button><span id="brand">出貨・發票・農會核銷</span><button class="ghost" id="cloudBtn">大遠雲端:未連線</button></div>
+  <h1 id="title">肥料出貨核銷帳</h1>
+  <p id="sub" style="margin-top:6px;color:#dcebdf"></p>
+  <div class="figs" id="figs"></div>
+  <div id="quota"></div>
+</header>
+
+<main class="band">
+  <p id="note" class="hot" role="status"></p>
+  <div id="home">
+    <div id="homeTools" hidden><input id="q" type="search" placeholder="搜尋客戶名稱" aria-label="搜尋客戶名稱"><button class="main" id="addC">新增客戶</button></div>
+    <div id="list"><p class="mut">準備中…</p></div>
+  </div>
+  <div id="page" hidden>
+    <div class="scan"><div style="flex:1 1 260px"><h2>上傳出貨單與發票</h2><p class="mut">可一次選多張照片或 PDF,自動辨識日期、名稱、性狀、重量與包數,確認後才存檔。</p></div><button class="main" id="scanBtn">選擇檔案並辨識</button></div>
+    <div class="row" style="margin-bottom:12px"><button id="addS">手動新增一筆</button><button id="outBtn">輸出給客戶</button><button id="editC">編輯客戶</button></div>
+    <div id="ships"></div>
+    <section class="sec" id="files"><h2>大遠雲端裡的憑證</h2><div id="fileList"><p class="mut">連線大遠雲端後,這裡會列出該客戶資料夾的檔案。</p></div></section>
+  </div>
+</main>
+
+<dialog id="dC"><form class="dl" id="fC"><h2 id="tC">新增客戶</h2>
+  <label><span>客戶名稱</span><input id="cName" required maxlength="60"></label>
+  <label><span>總面積</span><span class="pair"><input id="cArea" type="number" inputmode="decimal" min="0" step="any"><select id="cAreaU" aria-label="面積單位"><option>公頃</option><option>分</option><option>坪</option></select></span></label>
+  <label><span>總申請額度</span><span class="pair"><input id="cQuota" type="number" inputmode="decimal" min="0" step="any"><select id="cQuotaU" aria-label="額度單位"><option>公斤</option><option>元</option></select></span></label>
+  <p class="mut">額度單位選「公斤」時以出貨總重量計算已使用;選「元」時以金額返回計算。</p>
+  <div class="row end"><button type="button" class="text danger" id="delC" style="margin-inline-end:auto">刪除客戶</button><button type="button" data-x>取消</button><button class="main">儲存</button></div></form></dialog>
+
+<dialog id="dS"><form class="dl" id="fS"><h2 id="tS">新增出貨</h2><p id="sInfo" class="hot"></p><div id="sItems" style="display:grid;gap:14px"></div>
+  <div class="row end"><button type="button" class="text danger" id="delS" style="margin-inline-end:auto">刪除這筆</button><button type="button" data-x>取消</button><button class="main" id="saveS">儲存</button></div></form></dialog>
+<datalist id="names"></datalist>
+
+<dialog id="dO"><div class="dl"><h2>輸出給客戶</h2><canvas id="pv" role="img" aria-label="對帳單預覽"></canvas>
+  <div class="row"><label class="check"><input type="checkbox" id="oUse" checked>顯示自用/出借</label><label class="check"><input type="checkbox" id="oMoney" checked>顯示金額返回</label></div>
+  <div class="row"><button class="main" id="oPng">分享圖片</button><button class="main" id="oPdf">分享 PDF</button><button id="oCloud">PDF 存到大遠雲端</button></div>
+  <p class="mut">手機會開啟分享面板,可直接選 LINE;電腦或不支援分享時會改成下載。請傳檔案,不要傳本網站連結。</p>
+  <div class="row end"><button type="button" data-x>關閉</button></div></div></dialog>
+
+<dialog id="dK"><div class="dl"><h2>大遠雲端與設定</h2><p id="kMsg" style="white-space:pre-wrap"></p>
+  <div class="row"><button class="main" id="kGo">連線並檢查</button><button id="kOut">登出</button></div>
+  <div class="row"><button id="kPush">補傳未上雲憑證</button><button id="kSync">同步未存草稿</button></div>
+  <div class="row"><button id="kSave">把總表存到雲端</button><button id="kLoad">從雲端讀回總表</button></div>
+  <p class="mut">本網站用最小權限(drive.file)連雲端:只看得到本網站自己建立的檔案,手動放進資料夾的檔案不會出現在這裡。刪除一律先移到雲端垃圾桶,30 天內可在雲端還原。</p>
+  <hr>
+  <label><span>對帳單上的製表單位(選填)</span><input id="kOrg" maxlength="40"></label>
+  <label><span>聯絡電話(選填)</span><input id="kTel" type="tel" maxlength="30"></label>
+  <div class="row end"><button class="main" id="kOrgSave">儲存單位資料</button></div>
+  <hr>
+  <h2 style="font-size:19px">自動辨識金鑰(Gemini)</h2>
+  <label><span>API 金鑰</span><input id="gKey" type="password" autocomplete="off" maxlength="120"></label>
+  <div class="row end"><button type="button" class="text danger" id="gClear" style="margin-inline-end:auto">清除金鑰</button><button type="button" class="main" id="gSave">儲存金鑰</button></div>
+  <p class="mut">金鑰只存在這台裝置的瀏覽器(localStorage,鍵名加 fertilizer-ledger: 前綴;同網域底下的網站共用同一個儲存空間,加前綴可避免互相干擾)。沒有金鑰時仍可手動填寫與上傳憑證。</p>
+  <div class="row end"><button type="button" data-x>關閉</button></div></div></dialog>
+
+<dialog id="dV"><div class="dl"><h2 id="vName" style="overflow-wrap:anywhere"></h2><p id="vMsg" class="mut"></p><img id="vimg" alt=""><div class="row end"><button type="button" class="text danger" id="vDel" style="margin-inline-end:auto">從這筆移除</button><a class="btn" id="vLink" target="_blank" rel="noopener">在雲端開啟</a><button type="button" data-x>關閉</button></div></div></dialog>
+
+<dialog id="dX"><div class="dl"><h2 id="xT"></h2><p id="xM" style="white-space:pre-wrap"></p><div class="row end"><button type="button" id="xNo"></button><button type="button" class="main" id="xOk"></button></div></div></dialog>
+
+<input type="file" id="pick" accept="image/*,application/pdf" multiple hidden>
+<div id="toast" role="status" hidden></div>
+
+</body>
+</html>

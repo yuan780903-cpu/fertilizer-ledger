@@ -45,9 +45,27 @@ td .v{display:block;padding:3px 0;color:var(--link);background:none;border:0;fon
 @media(max-width:480px){input[type=date]{padding-inline:7px;font-size:16px;letter-spacing:-.3px}.g2:has([type=date]){gap:12px 8px}}
 @media(max-width:1000px){
  table,tbody{display:block}thead{display:none}
- tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px;padding:18px 0;border-bottom:2px solid var(--line)}
- td{border:0;padding:0;font-size:18px}td::before{content:attr(data-l);display:block;font-size:14px;color:var(--mut)}
- td.w{grid-column:1/-1}td .v{display:inline-flex;min-height:44px;margin-inline-end:18px;align-items:center}td.no{font-size:20px;font-weight:700}
+ tr{display:grid;gap:4px 10px;padding:13px 0;border-bottom:2px solid var(--line);align-items:center;
+  grid-template-columns:minmax(0,.7fr) minmax(0,.95fr) minmax(0,1.15fr) minmax(0,1.2fr);
+  grid-template-areas:"no name name total" "ship ship inv inv" "form use wt bag" "coop coop vou vou" "ref ref back back" "edit edit edit edit"}
+ td{border:0;padding:0;font-size:15.5px;min-width:0;overflow-wrap:normal}
+ td::before{font-size:12.5px;color:var(--mut);margin-inline-end:4px}
+ td[data-l="序號"]{grid-area:no;font-weight:800;font-size:16px}
+ td[data-l="序號"]::before{content:'#';margin:0;font-size:inherit;color:inherit}
+ td[data-l="名稱"]{grid-area:name;font-weight:800;font-size:17px}
+ td[data-l="總重量"]{grid-area:total;text-align:end;font-size:16px}
+ td[data-l="出貨日期"]{grid-area:ship;font-weight:600}td[data-l="出貨日期"]::before{content:'出貨'}
+ td[data-l="發票日期"]{grid-area:inv;text-align:end}td[data-l="發票日期"]::before{content:'發票'}
+ td[data-l="性狀"]{grid-area:form}
+ td[data-l="自用/出借"]{grid-area:use}
+ td[data-l="重量"]{grid-area:wt;text-align:end}
+ td[data-l="包數"]{grid-area:bag}td[data-l="包數"]::before{content:'×';font-size:inherit}
+ td[data-l="送農會核銷日期"]{grid-area:coop}td[data-l="送農會核銷日期"]::before{content:'農會'}
+ td[data-l="憑證上傳"]{grid-area:vou;text-align:end}td[data-l="憑證上傳"]::before{content:'憑證'}
+ td[data-l="金額返回"]{grid-area:ref}td[data-l="金額返回"]::before{content:'金額返回'}
+ td[data-l="返回日期"]{grid-area:back;text-align:end}td[data-l="返回日期"]::before{content:'返回日期'}
+ td[data-l=""]{grid-area:edit;text-align:end}
+ td .v{display:inline-flex;min-height:44px;margin-inline-end:10px;align-items:center;padding:0}
 }
 #files li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}#files ul{list-style:none;padding:0;margin:8px 0}
 section.sec{margin-top:34px}
